@@ -24,6 +24,8 @@ repositories {
     maven("https://moyskleytech.com/debian/m2")
 }
 
+val mockBukkitSnakeYaml: Configuration by configurations.creating
+
 dependencies {
     // Dependencies that we want to shade in
     implementation("org.jetbrains:annotations:26.1.0")
@@ -52,6 +54,8 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
     testImplementation("com.github.seeseemelk:MockBukkit-v1.18:2.85.2")
     testImplementation("com.github.MilkBowl:VaultAPI:1.7")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    mockBukkitSnakeYaml("org.yaml:snakeyaml:1.30")
 }
 
 tasks {
@@ -87,8 +91,13 @@ tasks {
     }
 
     test {
-        // TODO: fix unit tests & re-enable this
-        // useJUnitPlatform()
+        useJUnitPlatform()
+
+        // IridiumCore bundles SnakeYAML 2, which the Bukkit version used by MockBukkit can't run with
+        classpath = mockBukkitSnakeYaml + classpath
+
+        // There are no server internals to reflect on under MockBukkit
+        systemProperty("xseries.xreflection.disable.minecraft", "1.18.2")
     }
 
     compileJava {

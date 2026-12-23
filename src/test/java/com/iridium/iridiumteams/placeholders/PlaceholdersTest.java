@@ -56,7 +56,7 @@ class PlaceholdersTest {
         PlayerMock playerMock = new UserBuilder(serverMock).build();
 
         List<Placeholder> placeholderList = placeholders.getPlaceholders(playerMock);
-        Optional<Placeholder> placeholder = placeholderList.stream().filter(p -> p.getKey().equals("%player_name%")).findFirst();
+        Optional<Placeholder> placeholder = placeholderList.stream().filter(p -> p.getKey().equals("player_name")).findFirst();
 
         assertTrue(placeholder.isPresent());
         assertEquals(playerMock.getName(), placeholder.get().getValue());
@@ -70,7 +70,7 @@ class PlaceholdersTest {
         PlayerMock playerMock = new UserBuilder(serverMock).withTeam(testTeam).build();
 
         List<Placeholder> placeholderList = placeholders.getPlaceholders(playerMock);
-        Optional<Placeholder> placeholder = placeholderList.stream().filter(p -> p.getKey().equals("%team_name%")).findFirst();
+        Optional<Placeholder> placeholder = placeholderList.stream().filter(p -> p.getKey().equals("team_name")).findFirst();
 
         assertTrue(placeholder.isPresent());
         assertEquals(testTeam.getName(), placeholder.get().getValue());
@@ -84,7 +84,7 @@ class PlaceholdersTest {
         PlayerMock playerMock = new UserBuilder(serverMock).build();
 
         List<Placeholder> placeholderList = placeholders.getPlaceholders(playerMock);
-        Optional<Placeholder> placeholder = placeholderList.stream().filter(p -> p.getKey().equals("%current_team_name%")).findFirst();
+        Optional<Placeholder> placeholder = placeholderList.stream().filter(p -> p.getKey().equals("current_team_name")).findFirst();
 
         assertTrue(placeholder.isPresent());
         assertEquals(testTeam.getName(), placeholder.get().getValue());
@@ -96,10 +96,10 @@ class PlaceholdersTest {
         TestTeam testTeam = new TeamBuilder("My Team").build();
 
         List<Placeholder> placeholderList = placeholders.getPlaceholders(null);
-        Optional<Placeholder> value1 = placeholderList.stream().filter(p -> p.getKey().equals("%top_value_1_team_name%")).findFirst();
-        Optional<Placeholder> experience1 = placeholderList.stream().filter(p -> p.getKey().equals("%top_experience_1_team_name%")).findFirst();
-        Optional<Placeholder> value2 = placeholderList.stream().filter(p -> p.getKey().equals("%top_value_2_team_name%")).findFirst();
-        Optional<Placeholder> experience2 = placeholderList.stream().filter(p -> p.getKey().equals("%top_experience_2_team_name%")).findFirst();
+        Optional<Placeholder> value1 = placeholderList.stream().filter(p -> p.getKey().equals("top_value_1_team_name")).findFirst();
+        Optional<Placeholder> experience1 = placeholderList.stream().filter(p -> p.getKey().equals("top_experience_1_team_name")).findFirst();
+        Optional<Placeholder> value2 = placeholderList.stream().filter(p -> p.getKey().equals("top_value_2_team_name")).findFirst();
+        Optional<Placeholder> experience2 = placeholderList.stream().filter(p -> p.getKey().equals("top_experience_2_team_name")).findFirst();
 
         assertTrue(value1.isPresent());
         assertTrue(experience1.isPresent());

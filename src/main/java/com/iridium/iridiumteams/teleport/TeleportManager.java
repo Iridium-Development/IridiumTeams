@@ -46,12 +46,16 @@ public class TeleportManager<T extends Team, U extends IridiumUser<T>> {
         }
 
         if (player.hasPermission(iridiumTeams.getConfiguration().teleportBypassPermission)) {
-            return instantTeleport(player, destination);
+            instantTeleport(player, destination);
+            sendSuccessMessage(player, teleportType, teleportName);
+            return true;
         }
 
         int delay = iridiumTeams.getConfiguration().teleportDelay;
         if (delay <= 0) {
-            return instantTeleport(player, destination);
+            instantTeleport(player, destination);
+            sendSuccessMessage(player, teleportType, teleportName);
+            return true;
         }
 
         TeleportRequest<T, U> request = new TeleportRequest<>(
@@ -117,13 +121,11 @@ public class TeleportManager<T extends Team, U extends IridiumUser<T>> {
      * 
      * @param player      The player to teleport
      * @param destination The destination location
-     * @return true if teleport was successful
      */
-    private boolean instantTeleport(Player player, Location destination) {
+    private void instantTeleport(Player player, Location destination) {
         player.setFallDistance(0);
         PaperLib.teleportAsync(player, destination);
         player.teleport(destination);
-        return true;
     }
 
     /**
@@ -191,7 +193,7 @@ public class TeleportManager<T extends Team, U extends IridiumUser<T>> {
                 activeRequests.remove(playerId);
 
                 instantTeleport(player, request.getDestination());
-                sendSuccessMessage(player, request);
+                sendSuccessMessage(player, request.getTeleportType(), request.getTeleportName());
             }
         };
 
@@ -204,18 +206,19 @@ public class TeleportManager<T extends Team, U extends IridiumUser<T>> {
     /**
      * Send appropriate success message after teleport
      * 
-     * @param player  The player who teleported
-     * @param request The completed teleport request
+     * @param player       The player who teleported
+     * @param teleportType The type of teleport (HOME, WARP, etc.)
+     * @param teleportName The name of the teleport (for warps)
      */
-    private void sendSuccessMessage(Player player, TeleportRequest<T, U> request) {
+    private void sendSuccessMessage(Player player, TeleportType teleportType, String teleportName) {
         String message;
-        switch (request.getTeleportType()) {
+        switch (teleportType) {
             case HOME:
                 message = iridiumTeams.getMessages().teleportingHome;
                 break;
             case WARP:
                 message = iridiumTeams.getMessages().teleportingWarp
-                        .replace("%name%", request.getTeleportName() != null ? request.getTeleportName() : "unknown");
+                        .replace("%name%", teleportName != null ? teleportName : "unknown");
                 break;
             default:
                 message = iridiumTeams.getMessages().teleportStarted;
