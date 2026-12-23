@@ -2,6 +2,7 @@ package com.iridium.iridiumteams.support;
 
 import com.iridium.iridiumteams.database.Team;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.entity.EntityType;
@@ -14,5 +15,7 @@ public interface SpawnerSupport<T extends Team> {
     boolean isStackedSpawner(Block block);
     int getStackAmount(CreatureSpawner spawner);
     int getSpawnAmount(CreatureSpawner spawner);
+    default void deleteStackedSpawners(Location pos1, Location pos2) {
+    }
     String supportProvider();
 }

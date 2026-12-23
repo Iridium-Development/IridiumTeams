@@ -7,7 +7,11 @@ import com.iridium.iridiumteams.database.Team;
 import com.moyskleytech.obsidianstacker.api.Stack;
 import com.moyskleytech.obsidianstacker.api.StackerAPI;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
+import org.bukkit.util.BoundingBox;
 
 import java.util.*;
 
@@ -45,6 +49,16 @@ public class ObsidianStackerSupport<T extends Team, U extends IridiumUser<T>> im
     @Override
     public int getStackAmount(Block block) {
         return getStackedBlock(block).getCount();
+    }
+
+    @Override
+    public void deleteStackedBlocks(Location pos1, Location pos2) {
+        World world = pos1.getWorld();
+        BoundingBox boundingBox = new BoundingBox(
+                pos1.getBlockX(), world.getMinHeight(), pos1.getBlockZ(),
+                pos2.getBlockX() + 1, world.getMaxHeight() + 1, pos2.getBlockZ() + 1
+        );
+        world.getNearbyEntities(boundingBox, StackerAPI::isStack).forEach(Entity::remove);
     }
 
     @Override

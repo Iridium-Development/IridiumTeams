@@ -63,6 +63,7 @@ public class DeleteCommand<T extends Team, U extends IridiumUser<T>> extends Con
     protected void executeAfterConfirmation(U user, T team, String[] arguments, IridiumTeams<T, U> iridiumTeams) {
         if (arguments.length == 1) {
             deleteTeam(user, team, iridiumTeams, true);
+            return;
         }
 
         deleteTeam(user, team, iridiumTeams, false);

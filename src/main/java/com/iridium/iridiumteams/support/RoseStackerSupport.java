@@ -8,6 +8,7 @@ import dev.rosewood.rosestacker.api.RoseStackerAPI;
 import dev.rosewood.rosestacker.stack.StackedBlock;
 import dev.rosewood.rosestacker.stack.StackedSpawner;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.entity.EntityType;
@@ -76,6 +77,30 @@ public class RoseStackerSupport<T extends Team, U extends IridiumUser<T>> implem
     public int getSpawnAmount(CreatureSpawner spawner) {
         Optional<StackedSpawner> stackedSpawner = getStackedSpawner(spawner.getBlock());
         return stackedSpawner.map(StackedSpawner::getStackSize).orElse(0) * stackedSpawner.map(s -> s.getSpawner().getSpawnCount()).orElse(0);
+    }
+
+    @Override
+    public void deleteStackedBlocks(Location pos1, Location pos2) {
+        RoseStackerAPI.getInstance().getStackedBlocks().values().stream()
+                .filter(stackedBlock -> StackBounds.contains(pos1, pos2, stackedBlock.getLocation()))
+                .forEach(this::deleteStack);
+    }
+
+    @Override
+    public void deleteStackedSpawners(Location pos1, Location pos2) {
+        RoseStackerAPI.getInstance().getStackedSpawners().values().stream()
+                .filter(stackedSpawner -> StackBounds.contains(pos1, pos2, stackedSpawner.getLocation()))
+                .forEach(this::deleteStack);
+    }
+
+    private void deleteStack(StackedBlock stackedBlock) {
+        stackedBlock.setStackSize(0);
+        RoseStackerAPI.getInstance().removeBlockStack(stackedBlock);
+    }
+
+    private void deleteStack(StackedSpawner stackedSpawner) {
+        stackedSpawner.setStackSize(0);
+        RoseStackerAPI.getInstance().removeSpawnerStack(stackedSpawner);
     }
 
     @Override

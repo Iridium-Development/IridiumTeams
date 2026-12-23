@@ -2,12 +2,14 @@ package com.iridium.iridiumteams.support;
 
 import com.bgsoftware.wildstacker.api.WildStackerAPI;
 import com.bgsoftware.wildstacker.api.objects.StackedBarrel;
+import com.bgsoftware.wildstacker.api.objects.StackedObject;
 import com.bgsoftware.wildstacker.api.objects.StackedSpawner;
 import com.cryptomorin.xseries.XMaterial;
 import com.iridium.iridiumteams.IridiumTeams;
 import com.iridium.iridiumteams.database.IridiumUser;
 import com.iridium.iridiumteams.database.Team;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.entity.EntityType;
@@ -75,6 +77,23 @@ public class WildStackerSupport<T extends Team, U extends IridiumUser<T>> implem
     @Override
     public int getSpawnAmount(CreatureSpawner spawner) {
         return getStackAmount(spawner) * WildStackerAPI.getWildStacker().getSystemManager().getStackedSpawner(spawner).getSpawner().getSpawnCount();
+    }
+
+    @Override
+    public void deleteStackedBlocks(Location pos1, Location pos2) {
+        deleteStacks(WildStackerAPI.getWildStacker().getSystemManager().getStackedBarrels(), pos1, pos2);
+    }
+
+    @Override
+    public void deleteStackedSpawners(Location pos1, Location pos2) {
+        deleteStacks(WildStackerAPI.getWildStacker().getSystemManager().getStackedSpawners(), pos1, pos2);
+    }
+
+    private void deleteStacks(List<? extends StackedObject> stacks, Location pos1, Location pos2) {
+        stacks.stream()
+                .filter(stack -> StackBounds.contains(pos1, pos2, stack.getLocation()))
+                .collect(Collectors.toList())
+                .forEach(StackedObject::remove);
     }
 
     @Override

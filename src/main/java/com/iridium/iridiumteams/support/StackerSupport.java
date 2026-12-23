@@ -3,6 +3,7 @@ package com.iridium.iridiumteams.support;
 import com.cryptomorin.xseries.XMaterial;
 import com.iridium.iridiumteams.database.Team;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 
 import java.util.List;
@@ -13,5 +14,6 @@ public interface StackerSupport<T extends Team> {
     Map<XMaterial, Integer> getBlocksStacked(Chunk chunk, T team);
     boolean isStackedBlock(Block block);
     int getStackAmount(Block block);
+    void deleteStackedBlocks(Location pos1, Location pos2);
     String supportProvider();
 }
