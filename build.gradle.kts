@@ -55,7 +55,7 @@ dependencies {
     testImplementation("com.github.seeseemelk:MockBukkit-v1.18:2.85.2")
     testImplementation("com.github.MilkBowl:VaultAPI:1.7")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    mockBukkitSnakeYaml("org.yaml:snakeyaml:1.30")
+    mockBukkitSnakeYaml("org.yaml:snakeyaml:1.33")
 }
 
 tasks {
