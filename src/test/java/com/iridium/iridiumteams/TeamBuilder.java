@@ -3,6 +3,7 @@ package com.iridium.iridiumteams;
 import be.seeseemelk.mockbukkit.ServerMock;
 import com.cryptomorin.xseries.XMaterial;
 import com.iridium.iridiumteams.database.TeamEnhancement;
+import com.iridium.iridiumteams.database.TeamLog;
 import com.iridium.iridiumteams.database.TeamReward;
 import com.iridium.testplugin.TestPlugin;
 import com.iridium.testplugin.TestTeam;
@@ -104,6 +105,11 @@ public class TeamBuilder {
 
     public TeamBuilder withSetting(SettingType setting, String value) {
         TestPlugin.getInstance().getTeamManager().getTeamSetting(testTeam, setting.getSettingKey()).setValue(value);
+        return this;
+    }
+
+    public TeamBuilder withLog(String description, UUID user, UUID otherUser) {
+        TeamManager.teamLogs.add(new TeamLog(testTeam, LogType.TEAM_INVITE, description, user, otherUser));
         return this;
     }
 

@@ -37,6 +37,7 @@ public class TeamManager extends com.iridium.iridiumteams.managers.TeamManager<T
     public static Map<String, TeamEnhancement> teamEnhancements;
     public static Map<String, TeamBank> teamBank;
     public static List<TeamReward> teamRewards;
+    public static List<TeamLog> teamLogs;
 
     public TeamManager() {
         super(TestPlugin.getInstance());
@@ -54,6 +55,7 @@ public class TeamManager extends com.iridium.iridiumteams.managers.TeamManager<T
         teamMissions = new ArrayList<>();
         teamMissionData = new ArrayList<>();
         teamRewards = new ArrayList<>();
+        teamLogs = new ArrayList<>();
     }
 
     @Override
@@ -250,12 +252,17 @@ public class TeamManager extends com.iridium.iridiumteams.managers.TeamManager<T
 
     @Override
     public CompletableFuture<List<TeamLog>> getTeamLogs(TestTeam team, int limit, int page, String action, UUID user) {
-        return CompletableFuture.completedFuture(new ArrayList<>());
+        return CompletableFuture.completedFuture(teamLogs.stream()
+                .filter(teamLog -> teamLog.getTeamID() == team.getId())
+                .skip((long) (page - 1) * limit)
+                .limit(limit)
+                .collect(Collectors.toList()));
     }
 
     @Override
     public CompletableFuture<Integer> getTeamLogsMaxPage(TestTeam team, int pageSize, String action, UUID user) {
-        return CompletableFuture.completedFuture(1);
+        long logs = teamLogs.stream().filter(teamLog -> teamLog.getTeamID() == team.getId()).count();
+        return CompletableFuture.completedFuture(Math.max(1, (int) Math.ceil(logs / (double) pageSize)));
     }
 
     @Override

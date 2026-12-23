@@ -18,7 +18,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class MissionsGUITest {
+class MissionGUITest {
 
     private final Map<Integer, Material> dailyInventoryLayout = new ImmutableMap.Builder<Integer, Material>()
             .put(9, Material.LIGHT_GRAY_STAINED_GLASS_PANE)
