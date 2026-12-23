@@ -51,6 +51,7 @@ class TrustsGUITest {
         }
         TrustsGUI<TestTeam, User> trustsGUI = new TrustsGUI<>(testTeam, null, TestPlugin.getInstance());
         Inventory inventory = trustsGUI.getInventory();
+        serverMock.getScheduler().performOneTick();
         for (int i = 0; i < inventory.getSize(); i++) {
             assertEquals(inventoryLayout.getOrDefault(i, Material.BLACK_STAINED_GLASS_PANE), inventory.getContents()[i].getType(), "Item on slot " + i + " not as expected");
         }
@@ -66,6 +67,7 @@ class TrustsGUITest {
         TrustsGUI<TestTeam, User> trustsGUI = new TrustsGUI<>(testTeam, null, TestPlugin.getInstance());
 
         playerMock.openInventory(trustsGUI.getInventory());
+        serverMock.getScheduler().performOneTick();
         InventoryClickEvent inventoryClickEvent = playerMock.simulateInventoryClick(0);
 
         assertTrue(inventoryClickEvent.isCancelled());

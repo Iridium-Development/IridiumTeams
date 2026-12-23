@@ -51,6 +51,7 @@ class MembersGUITest {
         TestTeam testTeam = new TeamBuilder().withMembers(5, serverMock).build();
         MembersGUI<TestTeam, User> membersGUI = new MembersGUI<>(testTeam, null, TestPlugin.getInstance());
         Inventory inventory = membersGUI.getInventory();
+        serverMock.getScheduler().performOneTick();
         for (int i = 0; i < inventory.getSize(); i++) {
             assertEquals(inventoryLayout.getOrDefault(i, Material.BLACK_STAINED_GLASS_PANE), inventory.getContents()[i].getType(),"Item on slot " + i + " not as expected");
         }
@@ -65,6 +66,7 @@ class MembersGUITest {
         MembersGUI<TestTeam, User> membersGUI = new MembersGUI<>(testTeam, null, TestPlugin.getInstance());
 
         playerMock.openInventory(membersGUI.getInventory());
+        serverMock.getScheduler().performOneTick();
         InventoryClickEvent inventoryClickEvent = playerMock.simulateInventoryClick(playerMock.getOpenInventory(), ClickType.LEFT, 1);
 
         assertTrue(inventoryClickEvent.isCancelled());
@@ -86,6 +88,7 @@ class MembersGUITest {
         MembersGUI<TestTeam, User> membersGUI = new MembersGUI<>(testTeam, null, TestPlugin.getInstance());
 
         playerMock.openInventory(membersGUI.getInventory());
+        serverMock.getScheduler().performOneTick();
         InventoryClickEvent inventoryClickEvent = playerMock.simulateInventoryClick(playerMock.getOpenInventory(), ClickType.LEFT, 1);
 
         assertTrue(inventoryClickEvent.isCancelled());
@@ -107,6 +110,7 @@ class MembersGUITest {
         MembersGUI<TestTeam, User> membersGUI = new MembersGUI<>(testTeam, null, TestPlugin.getInstance());
 
         playerMock.openInventory(membersGUI.getInventory());
+        serverMock.getScheduler().performOneTick();
         InventoryClickEvent inventoryClickEvent = playerMock.simulateInventoryClick(playerMock.getOpenInventory(), ClickType.RIGHT, 1);
 
         assertTrue(inventoryClickEvent.isCancelled());

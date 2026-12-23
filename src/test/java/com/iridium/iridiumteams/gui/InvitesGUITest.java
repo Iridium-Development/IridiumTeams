@@ -51,6 +51,7 @@ class InvitesGUITest {
         }
         InvitesGUI<TestTeam, User> invitesGUI = new InvitesGUI<>(testTeam, null, TestPlugin.getInstance());
         Inventory inventory = invitesGUI.getInventory();
+        serverMock.getScheduler().performOneTick();
         for (int i = 0; i < inventory.getSize(); i++) {
             assertEquals(inventoryLayout.getOrDefault(i, Material.BLACK_STAINED_GLASS_PANE), inventory.getContents()[i].getType(),"Item on slot " + i + " not as expected");
         }
@@ -66,6 +67,7 @@ class InvitesGUITest {
         InvitesGUI<TestTeam, User> invitesGUI = new InvitesGUI<>(testTeam, null, TestPlugin.getInstance());
 
         playerMock.openInventory(invitesGUI.getInventory());
+        serverMock.getScheduler().performOneTick();
         InventoryClickEvent inventoryClickEvent = playerMock.simulateInventoryClick(0);
 
         assertTrue(inventoryClickEvent.isCancelled());

@@ -57,6 +57,7 @@ class RewardsGUITest {
         TestTeam testTeam = new TeamBuilder().withReward(new Reward(new Item(XMaterial.DIAMOND, 1, "&c&lReward", Collections.emptyList()), Collections.emptyList(), 1000, new HashMap<>(), 0,10, XSound.ENTITY_PLAYER_LEVELUP)).build();
         RewardsGUI<TestTeam, User> rewardsGUI = new RewardsGUI<>(testTeam, null, TestPlugin.getInstance());
         Inventory inventory = rewardsGUI.getInventory();
+        serverMock.getScheduler().performOneTick();
         for (int i = 0; i < inventory.getSize(); i++) {
             assertEquals(inventoryLayout.getOrDefault(i, Material.BLACK_STAINED_GLASS_PANE), inventory.getContents()[i].getType(), "Item on slot " + i + " not as expected");
         }
@@ -71,6 +72,7 @@ class RewardsGUITest {
         PlayerMock playerMock = new UserBuilder(serverMock).withTeam(testTeam).build();
         RewardsGUI<TestTeam, User> rewardsGUI = new RewardsGUI<>(testTeam, null, TestPlugin.getInstance());
         playerMock.openInventory(rewardsGUI.getInventory());
+        serverMock.getScheduler().performOneTick();
 
         InventoryClickEvent inventoryClickEvent = playerMock.simulateInventoryClick(playerMock.getOpenInventory(), ClickType.LEFT, 0);
 

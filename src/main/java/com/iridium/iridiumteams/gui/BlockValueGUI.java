@@ -1,7 +1,6 @@
 package com.iridium.iridiumteams.gui;
 
 import com.cryptomorin.xseries.XMaterial;
-import com.iridium.iridiumcore.IridiumCore;
 import com.iridium.iridiumcore.gui.PagedGUI;
 import com.iridium.iridiumcore.utils.ItemStackUtils;
 import com.iridium.iridiumcore.utils.StringUtils;
@@ -59,12 +58,7 @@ public class BlockValueGUI<T extends Team, U extends IridiumUser<T>> extends Pag
     }
 
     @Override
-    public void addContent(Inventory inventory) {
-        super.addContent(inventory);
-        Bukkit.getScheduler().runTask(IridiumCore.getInstance(), () -> addValuableItems(inventory));
-    }
-
-    private void addValuableItems(Inventory inventory) {
+    public void addExtraContent(Inventory inventory) {
         for (Map.Entry<XMaterial, BlockValues.ValuableBlock> entry : iridiumTeams.getBlockValues().blockValues.entrySet().stream().filter(entry -> entry.getValue().page == getPage()).collect(Collectors.toList())) {
 
             List<String> lore = new ArrayList<>();

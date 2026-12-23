@@ -38,8 +38,7 @@ public class RewardsGUI<T extends Team, U extends IridiumUser<T>> extends PagedG
     }
 
     @Override
-    public void addContent(Inventory inventory) {
-        super.addContent(inventory);
+    public void addExtraContent(Inventory inventory) {
         Item item = iridiumTeams.getInventories().rewardsGUI.item;
         inventory.setItem(item.slot, ItemStackUtils.makeItem(item));
     }
