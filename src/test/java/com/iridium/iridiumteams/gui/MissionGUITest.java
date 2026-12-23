@@ -50,8 +50,8 @@ class MissionGUITest {
             .put(NEXT_PAGE_SLOT, Material.LIME_STAINED_GLASS_PANE)
             .build();
 
-    private static final int NEXT_PAGE_SLOT = 33;
-    private static final int PREVIOUS_PAGE_SLOT = 29;
+    private static final int NEXT_PAGE_SLOT = 24;
+    private static final int PREVIOUS_PAGE_SLOT = 20;
 
     private ServerMock serverMock;
     private PlayerMock playerMock;
