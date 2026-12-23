@@ -24,6 +24,8 @@ import java.util.stream.Collectors;
 @NoArgsConstructor
 public class BlockValueCommand<T extends Team, U extends IridiumUser<T>> extends Command<T, U> {
 
+    private static final List<String> VALUE_TYPES = Arrays.asList("blocks", "spawners");
+
     public BlockValueCommand(List<String> args, String description, String syntax, String permission, long cooldownInSeconds) {
         super(args, description, syntax, permission, cooldownInSeconds);
     }
@@ -36,7 +38,8 @@ public class BlockValueCommand<T extends Team, U extends IridiumUser<T>> extends
 
         BlockValuesTypeSelectorInventoryConfig blockValuesTypeSelectorInventoryConfig = iridiumTeams.getInventories().blockValuesTypeSelectorGUI;
 
-        String teamArg = args.length > 1 ? args[0] : player.getName();
+        boolean typeFirst = args.length > 0 && VALUE_TYPES.contains(args[0]);
+        String teamArg = args.length > 1 ? args[typeFirst ? 1 : 0] : player.getName();
         team = iridiumTeams.getTeamManager().getTeamViaNameOrPlayer(teamArg);
 
         if (!team.isPresent() && args.length >= 1) {
@@ -61,7 +64,7 @@ public class BlockValueCommand<T extends Team, U extends IridiumUser<T>> extends
             return true;
         }
 
-        switch (args[args.length - 1]) {
+        switch (args[typeFirst ? 0 : args.length - 1]) {
             case ("blocks"): {
                 if (blockValuesTypeSelectorInventoryConfig.blocks.enabled) {
                     player.openInventory(new BlockValueGUI<>(team.get(), player, iridiumTeams).getInventory());
@@ -86,7 +89,7 @@ public class BlockValueCommand<T extends Team, U extends IridiumUser<T>> extends
 
         switch (args.length) {
             case 1:
-                return Arrays.asList("blocks", "spawners");
+                return VALUE_TYPES;
             case 2:
                 return Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList());
             default:
