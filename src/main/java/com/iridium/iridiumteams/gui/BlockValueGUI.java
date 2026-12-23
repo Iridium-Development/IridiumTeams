@@ -1,6 +1,7 @@
 package com.iridium.iridiumteams.gui;
 
 import com.cryptomorin.xseries.XMaterial;
+import com.iridium.iridiumcore.IridiumCore;
 import com.iridium.iridiumcore.gui.PagedGUI;
 import com.iridium.iridiumcore.utils.ItemStackUtils;
 import com.iridium.iridiumcore.utils.StringUtils;
@@ -17,8 +18,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 public class BlockValueGUI<T extends Team, U extends IridiumUser<T>> extends PagedGUI<BlockValues.ValuableBlock> {
@@ -58,7 +61,10 @@ public class BlockValueGUI<T extends Team, U extends IridiumUser<T>> extends Pag
     @Override
     public void addContent(Inventory inventory) {
         super.addContent(inventory);
+        Bukkit.getScheduler().runTask(IridiumCore.getInstance(), () -> addValuableItems(inventory));
+    }
 
+    private void addValuableItems(Inventory inventory) {
         for (Map.Entry<XMaterial, BlockValues.ValuableBlock> entry : iridiumTeams.getBlockValues().blockValues.entrySet().stream().filter(entry -> entry.getValue().page == getPage()).collect(Collectors.toList())) {
 
             List<String> lore = new ArrayList<>();
@@ -77,6 +83,11 @@ public class BlockValueGUI<T extends Team, U extends IridiumUser<T>> extends Pag
     @Override
     public Collection<BlockValues.ValuableBlock> getPageObjects() {
         return iridiumTeams.getBlockValues().blockValues.values();
+    }
+
+    @Override
+    public CompletableFuture<Collection<BlockValues.ValuableBlock>> getAsyncPageObjects() {
+        return CompletableFuture.completedFuture(Collections.emptyList());
     }
 
     @Override
