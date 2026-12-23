@@ -10,6 +10,7 @@ import com.iridium.iridiumcore.Persist;
 import com.iridium.iridiumcore.utils.StringUtils;
 import com.iridium.iridiumteams.TeamBuilder;
 import com.iridium.iridiumteams.UserBuilder;
+import com.iridium.iridiumteams.configs.Missions;
 import com.iridium.iridiumteams.database.TeamMission;
 import com.iridium.iridiumteams.missions.Mission;
 import com.iridium.iridiumteams.missions.MissionData;
@@ -26,12 +27,15 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MissionManagerTest {
 
@@ -87,10 +91,9 @@ class MissionManagerTest {
         playerMock.assertSoundHeard(Sound.ENTITY_PLAYER_LEVELUP);
         playerMock.assertSaid(StringUtils.color(
                 """
-                        %prefix% &7Mission Completed!
-                        &c&l* &7+3 Island Experience
-                        &c&l* &7+5 Island Crystals
-                        &c&l* &7+1000 Money
+                        %prefix% &7Lumberjack I mission Completed!
+                        &c&l* &7$1,000
+                        &c&l* &710 Island Experience
                         &7/is rewards to redeem rewards"""
                         .replace("%prefix%", TestPlugin.getInstance().getConfiguration().prefix)
         ));
@@ -183,6 +186,38 @@ class MissionManagerTest {
         assertEquals(1, teamMissions.size());
         assertFalse(teamMissions.get(0).hasExpired());
         assertEquals(0, TestPlugin.getInstance().getTeamManager().getTeamMissionData(teamMissions.get(0), 0).getProgress());
+    }
+
+    @Test
+    public void defaultOnceMissions__CanAllBeCompleted__WithoutSharingSlots() {
+        TestTeam testTeam = new TeamBuilder().build();
+        World world = serverMock.createWorld(new WorldCreator("world"));
+        TestPlugin.getInstance().getConfiguration().whitelistedWorlds = Collections.emptyList();
+        Missions missions = new Missions();
+        missions.missions = missions.missions.entrySet().stream()
+                .filter(mission -> mission.getValue().getMissionType() == MissionType.ONCE)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+        Set<String> positions = new HashSet<>();
+        for (Map.Entry<String, Mission> mission : missions.missions.entrySet()) {
+            TestPlugin.getInstance().getMissions().missions = Map.of(mission.getKey(), mission.getValue());
+            TeamManager.teamMissions.clear();
+            TeamManager.teamMissionData.clear();
+            TeamManager.teamRewards.clear();
+            int levels = mission.getValue().getMissionData().size();
+            for (int level = 1; level <= levels; level++) {
+                MissionData missionData = mission.getValue().getMissionData().get(level);
+                for (String objective : missionData.getMissions()) {
+                    String[] parts = objective.split(":");
+                    String identifier = parts[1].equals("ANY") ? "STONE" : missions.customMaterialLists.getOrDefault(parts[1], List.of(parts[1])).get(0);
+                    TestPlugin.getInstance().getMissionManager().handleMissionUpdate(testTeam, world, parts[0], identifier, Integer.parseInt(parts[2]));
+                }
+            }
+            assertEquals(levels, TestPlugin.getInstance().getTeamManager().getTeamRewards(testTeam).size(), mission.getKey());
+            MissionData firstLevel = mission.getValue().getMissionData().get(1);
+            assertTrue(positions.add(firstLevel.getPage() + ":" + firstLevel.getItem().slot), mission.getKey());
+        }
+        assertEquals(28, positions.size());
     }
 
     @Test

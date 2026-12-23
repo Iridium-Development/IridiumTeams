@@ -79,7 +79,7 @@ public class Inventories {
                 .put(MissionType.DAILY, new NoItemGUI(27, "&7Daily " + team + " Missions", background2))
                 .put(MissionType.WEEKLY, new NoItemGUI(27, "&7Weekly " + team + " Missions", background2))
                 .put(MissionType.INFINITE, new NoItemGUI(27, "&7" + team + " Missions", background2))
-                .put(MissionType.ONCE, new NoItemGUI(45, "&7" + team + " Missions", background1))
+                .put(MissionType.ONCE, new NoItemGUI(27, "&7" + team + " Missions", background1))
                 .build();
         boostersGUI = new NoItemGUI(27, "&7" + team + " Boosters", background2);
         upgradesGUI = new NoItemGUI(27, "&7" + team + " Upgrades", background2);

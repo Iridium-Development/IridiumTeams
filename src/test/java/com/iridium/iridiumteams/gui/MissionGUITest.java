@@ -40,11 +40,18 @@ class MissionGUITest {
             .build();
 
     private final Map<Integer, Material> onceInventoryLayout = new ImmutableMap.Builder<Integer, Material>()
-            .put(0, Material.OAK_LOG)
+            .put(10, Material.OAK_LOG)
+            .put(11, Material.STONE)
+            .put(12, Material.COAL_ORE)
+            .put(13, Material.IRON_ORE)
+            .put(14, Material.GOLD_ORE)
+            .put(15, Material.DIAMOND_ORE)
+            .put(16, Material.OBSIDIAN)
+            .put(NEXT_PAGE_SLOT, Material.LIME_STAINED_GLASS_PANE)
             .build();
 
-    private static final int NEXT_PAGE_SLOT = 42;
-    private static final int PREVIOUS_PAGE_SLOT = 38;
+    private static final int NEXT_PAGE_SLOT = 33;
+    private static final int PREVIOUS_PAGE_SLOT = 29;
 
     private ServerMock serverMock;
     private PlayerMock playerMock;
