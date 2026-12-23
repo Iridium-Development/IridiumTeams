@@ -1,12 +1,14 @@
 
 package com.iridium.iridiumteams.listeners;
 
+import com.cryptomorin.xseries.XEntityType;
 import com.iridium.iridiumteams.IridiumTeams;
 import com.iridium.iridiumteams.SettingType;
 import com.iridium.iridiumteams.database.IridiumUser;
 import com.iridium.iridiumteams.database.Team;
 import com.iridium.iridiumteams.database.TeamSetting;
 import lombok.AllArgsConstructor;
+import org.bukkit.entity.EntityType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -27,13 +29,9 @@ public class EntityExplodeListener<T extends Team, U extends IridiumUser<T>> imp
         Optional<T> currentTeam = iridiumTeams.getTeamManager().getTeamViaLocation(event.getEntity().getLocation());
 
         if (currentTeam.isPresent()) {
-            TeamSetting tntDisabled = iridiumTeams.getTeamManager().getTeamSetting(currentTeam.get(), SettingType.TNT_DAMAGE.getSettingKey());
-            TeamSetting entityGriefDisabled = iridiumTeams.getTeamManager().getTeamSetting(currentTeam.get(), SettingType.ENTITY_GRIEF.getSettingKey());
-
-            if (tntDisabled == null && entityGriefDisabled == null) return;
-            boolean isTnTDisabled = tntDisabled != null && tntDisabled.getValue().equalsIgnoreCase("Disabled");
-            boolean isEntityGriefDisabled = entityGriefDisabled != null && entityGriefDisabled.getValue().equalsIgnoreCase("Disabled");
-            if (isTnTDisabled || isEntityGriefDisabled) {
+            SettingType settingType = isTnt(event.getEntityType()) ? SettingType.TNT_DAMAGE : SettingType.ENTITY_GRIEF;
+            TeamSetting teamSetting = iridiumTeams.getTeamManager().getTeamSetting(currentTeam.get(), settingType.getSettingKey());
+            if (teamSetting != null && teamSetting.getValue().equalsIgnoreCase("Disabled")) {
                 event.setCancelled(true);
                 return;
             }
@@ -45,6 +43,11 @@ public class EntityExplodeListener<T extends Team, U extends IridiumUser<T>> imp
             Optional<T> team = iridiumTeams.getTeamManager().getTeamViaLocation(blockState.getLocation());
             return team.map(T::getId).orElse(originalTeamId) != originalTeamId;
         });
+    }
+
+    private boolean isTnt(EntityType entityType) {
+        XEntityType xEntityType = XEntityType.of(entityType);
+        return xEntityType == XEntityType.TNT || xEntityType == XEntityType.TNT_MINECART;
     }
 
 }
