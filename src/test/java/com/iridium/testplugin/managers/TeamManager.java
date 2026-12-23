@@ -344,10 +344,7 @@ public class TeamManager extends com.iridium.iridiumteams.managers.TeamManager<T
 
     @Override
     public void deleteTeamMissionData(TeamMission teamMission) {
-        for(TeamMissionData missionData : teamMissionData) {
-            if(missionData.getMissionID() != teamMission.getId()) { continue; }
-            teamMissionData.remove(missionData);
-        }
+        teamMissionData.removeIf(missionData -> missionData.getMissionID() == teamMission.getId());
     }
 
     @Override

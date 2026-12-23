@@ -25,6 +25,7 @@ public class MissionData {
     private Reward reward;
     private String message;
     private List<MissionDependency> missionDependencies;
+    private int page = 1;
 
     public MissionData(Item item, List<String> missions, int minLevel, Reward reward, String message) {
         this.item = item;
@@ -44,6 +45,11 @@ public class MissionData {
         this.reward = reward;
         this.message = message;
         this.missionDependencies = missionDependencies;
+    }
+
+    public MissionData(Item item, List<String> missions, int minLevel, Reward reward, String message, List<MissionDependency> missionDependencies, int page) {
+        this(item, missions, minLevel, reward, message, missionDependencies);
+        this.page = page;
     }
 
 

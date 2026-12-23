@@ -3,7 +3,6 @@ package com.iridium.iridiumteams.managers;
 import com.iridium.iridiumcore.utils.StringUtils;
 import com.iridium.iridiumteams.IridiumTeams;
 import com.iridium.iridiumteams.database.*;
-import com.iridium.iridiumteams.gui.MissionGUI;
 import com.iridium.iridiumteams.missions.Mission;
 import com.iridium.iridiumteams.missions.MissionData;
 import com.iridium.iridiumteams.missions.MissionType;
@@ -12,10 +11,13 @@ import org.bukkit.World;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class MissionManager<T extends Team, U extends IridiumUser<T>> {
     private final IridiumTeams<T, U> iridiumTeams;
@@ -167,9 +169,48 @@ public class MissionManager<T extends Team, U extends IridiumUser<T>> {
     }
 
     public void generateMissionData(T team) {
-        // Generate mission data by opening all missionGUI's
-        new MissionGUI<>(team, MissionType.ONCE, null, iridiumTeams).getInventory();
-        new MissionGUI<>(team, MissionType.DAILY, null, iridiumTeams).getInventory();
-        new MissionGUI<>(team, MissionType.WEEKLY, null, iridiumTeams).getInventory();
+        for (MissionType missionType : MissionType.values()) {
+            generateMissionData(team, missionType);
+        }
+    }
+
+    public void generateMissionData(T team, MissionType missionType) {
+        Map<String, Mission> missions = getMissions(missionType);
+        if (missions.isEmpty()) return;
+
+        Map<String, Integer> missionLevels = new HashMap<>();
+        for (TeamMission teamMission : new ArrayList<>(iridiumTeams.getTeamManager().getTeamMissions(team))) {
+            if (!missions.containsKey(teamMission.getMissionName())) continue;
+            if (teamMission.hasExpired()) {
+                iridiumTeams.getTeamManager().deleteTeamMission(teamMission);
+                iridiumTeams.getTeamManager().deleteTeamMissionData(teamMission);
+            } else {
+                missionLevels.put(teamMission.getMissionName(), teamMission.getMissionLevel());
+            }
+        }
+
+        for (Map.Entry<String, Mission> mission : missions.entrySet()) {
+            int level = missionLevels.getOrDefault(mission.getKey(), 1);
+            if (mission.getValue().getMissionData().get(level).getItem().slot == null) continue;
+            createMission(team, mission.getKey());
+        }
+
+        for (String missionName : iridiumTeams.getTeamManager().getTeamMission(team, missionType)) {
+            createMission(team, missionName);
+        }
+    }
+
+    private Map<String, Mission> getMissions(MissionType missionType) {
+        return iridiumTeams.getMissions().missions.entrySet().stream()
+                .filter(mission -> mission.getValue().getMissionType() == missionType)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    private void createMission(T team, String missionName) {
+        TeamMission teamMission = iridiumTeams.getTeamManager().getTeamMission(team, missionName);
+        MissionData missionData = iridiumTeams.getMissions().missions.get(missionName).getMissionData().get(teamMission.getMissionLevel());
+        for (int missionIndex = 0; missionIndex < missionData.getMissions().size(); missionIndex++) {
+            iridiumTeams.getTeamManager().getTeamMissionData(teamMission, missionIndex);
+        }
     }
 }
