@@ -1,5 +1,6 @@
 package com.iridium.iridiumteams.managers;
 
+import com.cryptomorin.xseries.XPotion;
 import com.iridium.iridiumcore.utils.StringUtils;
 import com.iridium.iridiumteams.IridiumTeams;
 import com.iridium.iridiumteams.database.*;
@@ -142,11 +143,19 @@ public class MissionManager<T extends Team, U extends IridiumUser<T>> {
 
     private boolean matchesMission(String[] missionConditions, String[] conditions) {
         for (int i = 0; i < missionConditions.length; i++) {
-            if (!conditions[i].equals(missionConditions[i])) {
+            if (conditions[i].equals(missionConditions[i])) continue;
+            boolean isPotionName = i > 0 && missionConditions[i - 1].equals("BREW");
+            if (!isPotionName || !isSamePotion(conditions[i], missionConditions[i])) {
                 return false;
             }
         }
         return true;
+    }
+
+    // Bukkit renamed some PotionTypes in 1.20.5 (e.g. SPEED to SWIFTNESS), XPotion knows both names
+    private boolean isSamePotion(String firstName, String secondName) {
+        Optional<XPotion> potion = XPotion.of(firstName);
+        return potion.isPresent() && potion.equals(XPotion.of(secondName));
     }
 
     private boolean hasCompletedMission(T team, String missionName, MissionData missionData) {

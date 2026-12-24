@@ -24,6 +24,8 @@ import org.bukkit.WorldCreator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -142,6 +144,52 @@ class MissionManagerTest {
         TestPlugin.getInstance().getConfiguration().whitelistedWorlds = List.of("world");
         TestPlugin.getInstance().getMissionManager().handleMissionUpdate(testTeam, world, "MINE", "OAK_LOG", 1);
         assertEquals(1, TestPlugin.getInstance().getTeamManager().getTeamMissionData(teamMission, 0).getProgress());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "SPEED,SWIFTNESS",
+            "JUMP,LEAPING",
+            "REGEN,REGENERATION",
+            "INSTANT_HEAL,HEALING",
+            "INSTANT_DAMAGE,HARMING"
+    })
+    public void handleMissionUpdate__MatchesRenamedPotionTypes(String oldName, String newName) {
+        assertEquals(1, getBrewProgress(oldName, newName));
+        assertEquals(1, getBrewProgress(newName, oldName));
+        assertEquals(1, getBrewProgress(oldName, oldName));
+        assertEquals(1, getBrewProgress(newName, newName));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"SPEED,STRENGTH", "SLOWNESS,TURTLE_MASTER", "SPEED,WATER", "WATER,AWKWARD", "ANY,SWIFTNESS"})
+    public void handleMissionUpdate__DoesntMatchDifferentPotions(String configuredPotion, String brewedPotion) {
+        assertEquals(0, getBrewProgress(configuredPotion, brewedPotion));
+        assertEquals(0, getBrewProgress(brewedPotion, configuredPotion));
+    }
+
+    @Test
+    public void handleMissionUpdate__DoesntMatchRenamedPotionType__DifferentLevel() {
+        assertEquals(0, getBrewProgress("SPEED", "SWIFTNESS", 1));
+    }
+
+    private int getBrewProgress(String configuredPotion, String brewedPotion) {
+        return getBrewProgress(configuredPotion, brewedPotion, 2);
+    }
+
+    private int getBrewProgress(String configuredPotion, String brewedPotion, int brewedLevel) {
+        TeamManager.teamMissionData.clear();
+        TestTeam testTeam = new TeamBuilder().build();
+        Mission brewer = TestPlugin.getInstance().getMissions().missions.get("brewer");
+        TestPlugin.getInstance().getMissions().missions = ImmutableMap.of("brewer", brewer);
+        brewer.getMissionData().get(1).getMissions().set(0, "BREW:" + configuredPotion + ":2:3");
+        TeamMission teamMission = TestPlugin.getInstance().getTeamManager().getTeamMission(testTeam, "brewer");
+        World world = serverMock.addSimpleWorld("world");
+        TestPlugin.getInstance().getConfiguration().whitelistedWorlds = Collections.emptyList();
+
+        TestPlugin.getInstance().getMissionManager().handleMissionUpdate(testTeam, world, "BREW", brewedPotion + ":" + brewedLevel, 1);
+
+        return TestPlugin.getInstance().getTeamManager().getTeamMissionData(teamMission, 0).getProgress();
     }
 
     @Test
