@@ -158,7 +158,7 @@ public class MissionManager<T extends Team, U extends IridiumUser<T>> {
         return potion.isPresent() && potion.equals(XPotion.of(secondName));
     }
 
-    private boolean hasCompletedMission(T team, String missionName, MissionData missionData) {
+    public boolean hasCompletedMission(T team, String missionName, MissionData missionData) {
         List<String> missions = missionData.getMissions();
         TeamMission teamMission = iridiumTeams.getTeamManager().getTeamMission(team, missionName);
         for (int missionIndex = 0; missionIndex < missions.size(); missionIndex++) {

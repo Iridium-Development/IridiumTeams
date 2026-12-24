@@ -1,5 +1,6 @@
 package com.iridium.iridiumteams.gui;
 
+import com.iridium.iridiumcore.Item;
 import com.iridium.iridiumcore.gui.BackGUI;
 import com.iridium.iridiumcore.utils.ItemStackUtils;
 import com.iridium.iridiumcore.utils.Placeholder;
@@ -132,6 +133,12 @@ public class MissionGUI<T extends Team, U extends IridiumUser<T>> extends BackGU
         placeholders.add(new Placeholder("timeremaining_hours", String.valueOf(hours)));
         placeholders.add(new Placeholder("timeremaining_minutes", String.valueOf(minutes)));
         placeholders.add(new Placeholder("timeremaining_seconds", String.valueOf(seconds)));
-        return ItemStackUtils.makeItem(missionData.getItem(), placeholders);
+        return ItemStackUtils.makeItem(getDisplayItem(teamMission, missionData), placeholders);
+    }
+
+    private Item getDisplayItem(TeamMission teamMission, MissionData missionData) {
+        if (missionData.getCompletedItem() == null) return missionData.getItem();
+        boolean completed = iridiumTeams.getMissionManager().hasCompletedMission(team, teamMission.getMissionName(), missionData);
+        return completed ? missionData.getCompletedItem() : missionData.getItem();
     }
 }

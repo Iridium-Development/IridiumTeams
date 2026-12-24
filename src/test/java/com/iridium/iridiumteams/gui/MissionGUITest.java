@@ -6,8 +6,10 @@ import be.seeseemelk.mockbukkit.entity.PlayerMock;
 import com.cryptomorin.xseries.XMaterial;
 import com.google.common.collect.ImmutableMap;
 import com.iridium.iridiumcore.Item;
+import com.iridium.iridiumcore.Persist;
 import com.iridium.iridiumteams.TeamBuilder;
 import com.iridium.iridiumteams.UserBuilder;
+import com.iridium.iridiumteams.database.TeamMission;
 import com.iridium.iridiumteams.missions.Mission;
 import com.iridium.iridiumteams.missions.MissionData;
 import com.iridium.iridiumteams.missions.MissionType;
@@ -16,6 +18,8 @@ import com.iridium.testplugin.TestTeam;
 import com.iridium.testplugin.User;
 import org.bukkit.Material;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +28,9 @@ import java.util.Collections;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MissionGUITest {
 
@@ -144,14 +151,76 @@ class MissionGUITest {
         assertEquals(Material.BLACK_STAINED_GLASS_PANE, inventory.getItem(10).getType());
     }
 
+    @Test
+    public void MissionGUI__CompletedMission__ShowsCompletedItem() {
+        Item completedItem = new Item(XMaterial.EMERALD, 1, "Done %progress_1%", Collections.singletonList("Completed"));
+        completedItem.glow = true;
+        setMissions(ImmutableMap.of("first", mission(MissionType.ONCE, XMaterial.STONE, 0, 1, completedItem)));
+
+        ItemStack itemStack = openMissionGUI(9).getItem(0);
+        assertEquals(Material.STONE, itemStack.getType());
+        assertTrue(itemStack.getEnchantments().isEmpty());
+
+        itemStack = openMissionGUI(10).getItem(0);
+        assertEquals(Material.EMERALD, itemStack.getType());
+        assertEquals("Done 10", itemStack.getItemMeta().getDisplayName());
+        assertEquals(Collections.singletonList("Completed"), itemStack.getItemMeta().getLore());
+        assertFalse(itemStack.getEnchantments().isEmpty());
+        assertTrue(itemStack.getItemMeta().hasItemFlag(ItemFlag.HIDE_ENCHANTS));
+    }
+
+    @Test
+    public void MissionGUI__CompletedMission__WithoutCompletedItem__ShowsItem() {
+        setMissions(ImmutableMap.of("first", mission(MissionType.ONCE, XMaterial.STONE, 0, 1)));
+
+        assertEquals(Material.STONE, openMissionGUI(10).getItem(0).getType());
+    }
+
+    @Test
+    public void DefaultMissions__OnlyFinalLevelHasGlowingCompletedItem() {
+        for (Mission mission : TestPlugin.getInstance().getMissions().missions.values()) {
+            int levels = mission.getMissionData().size();
+            mission.getMissionData().forEach((level, missionData) -> assertEquals(level == levels, missionData.getCompletedItem() != null && missionData.getCompletedItem().glow));
+        }
+    }
+
+    @Test
+    public void MissionData__CompletedItem__SurvivesSavingAndLoading() {
+        Persist persist = new Persist(Persist.PersistType.YAML, TestPlugin.getInstance());
+        MissionData missionData = mission(MissionType.ONCE, XMaterial.STONE, 0, 1).getMissionData().get(1);
+
+        String unset = persist.toString(missionData);
+        assertTrue(unset.contains("completedItem: null"));
+        MissionData loaded = persist.load(MissionData.class, unset);
+        assertNull(loaded.getCompletedItem());
+
+        Item completedItem = new Item(XMaterial.EMERALD, 1, "Done", Collections.emptyList());
+        completedItem.glow = true;
+        missionData = mission(MissionType.ONCE, XMaterial.STONE, 0, 1, completedItem).getMissionData().get(1);
+        loaded = persist.load(MissionData.class, persist.toString(missionData));
+        assertEquals(XMaterial.EMERALD, loaded.getCompletedItem().material);
+        assertTrue(loaded.getCompletedItem().glow);
+    }
+
+    private Inventory openMissionGUI(int progress) {
+        TestTeam testTeam = new TeamBuilder().build();
+        TeamMission teamMission = TestPlugin.getInstance().getTeamManager().getTeamMission(testTeam, "first");
+        TestPlugin.getInstance().getTeamManager().getTeamMissionData(teamMission, 0).setProgress(progress);
+        return new MissionGUI<>(testTeam, MissionType.ONCE, null, TestPlugin.getInstance()).getInventory();
+    }
+
     private void setMissions(Map<String, Mission> missions) {
         TestPlugin.getInstance().getMissions().missions = missions;
     }
 
     private Mission mission(MissionType missionType, XMaterial material, Integer slot, int page) {
+        return mission(missionType, material, slot, page, null);
+    }
+
+    private Mission mission(MissionType missionType, XMaterial material, Integer slot, int page, Item completedItem) {
         Item item = new Item(material, 1, "Mission", Collections.emptyList());
         item.slot = slot;
-        MissionData missionData = new MissionData(item, Collections.singletonList("MINE:STONE:10"), 1, null, "", Collections.emptyList(), page);
+        MissionData missionData = new MissionData(item, Collections.singletonList("MINE:STONE:10"), 1, null, "", Collections.emptyList(), page, completedItem);
         return new Mission(ImmutableMap.of(1, missionData), missionType);
     }
 

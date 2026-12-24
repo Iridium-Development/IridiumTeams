@@ -19,6 +19,7 @@ import java.util.List;
 public class MissionData {
 
     private Item item;
+    private Item completedItem;
     private List<String> missions;
     private int minLevel;
     private XSound completeSound;
@@ -52,6 +53,10 @@ public class MissionData {
         this.page = page;
     }
 
+    public MissionData(Item item, List<String> missions, int minLevel, Reward reward, String message, List<MissionDependency> missionDependencies, int page, Item completedItem) {
+        this(item, missions, minLevel, reward, message, missionDependencies, page);
+        this.completedItem = completedItem;
+    }
 
     @Getter
     @NoArgsConstructor
