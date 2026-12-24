@@ -303,9 +303,9 @@ public abstract class TeamManager<T extends Team, U extends IridiumUser<T>> {
             teamEnhancement.setLevel(enhancementUpdateEvent.getNextLevel());
         }
         if (teamEnhancement.getExpirationTime().isBefore(LocalDateTime.now())) {
-            teamEnhancement.setExpirationTime(LocalDateTime.now().plusHours(1));
+            teamEnhancement.setExpirationTime(LocalDateTime.now().plusMinutes(enhancement.boosterDurationInMinutes));
         } else {
-            teamEnhancement.setExpirationTime(teamEnhancement.getExpirationTime().plusHours(1));
+            teamEnhancement.setExpirationTime(teamEnhancement.getExpirationTime().plusMinutes(enhancement.boosterDurationInMinutes));
         }
         return true;
     }
