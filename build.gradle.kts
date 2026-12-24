@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.iridium"
-version = "2.6.23"
+version = "2.6.24"
 description = "IridiumTeams"
 
 repositories {

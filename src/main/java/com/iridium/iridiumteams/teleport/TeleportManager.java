@@ -123,9 +123,11 @@ public class TeleportManager<T extends Team, U extends IridiumUser<T>> {
      * @param destination The destination location
      */
     private void instantTeleport(Player player, Location destination) {
-        player.setFallDistance(0);
-        PaperLib.teleportAsync(player, destination);
-        player.teleport(destination);
+        iridiumTeams.getTeamManager().whenWorldReady(destination, () -> {
+            player.setFallDistance(0);
+            PaperLib.teleportAsync(player, destination);
+            player.teleport(destination);
+        });
     }
 
     /**

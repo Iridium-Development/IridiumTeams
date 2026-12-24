@@ -461,10 +461,23 @@ public abstract class TeamManager<T extends Team, U extends IridiumUser<T>> {
     }
 
     public boolean teleport(Player player, Location location, T team) {
-        player.setFallDistance(0);
-        PaperLib.teleportAsync(player, location);
-        player.teleport(location);
+        whenWorldReady(location, () -> {
+            player.setFallDistance(0);
+            PaperLib.teleportAsync(player, location);
+            player.teleport(location);
+        });
         return true;
+    }
+
+    /**
+     * Runs an action once the world of a location is loaded.
+     * Override this if worlds are loaded on demand, the action must run on the main thread.
+     *
+     * @param location The location whose world is needed
+     * @param action   The action to run
+     */
+    public void whenWorldReady(Location location, Runnable action) {
+        action.run();
     }
 
     /**

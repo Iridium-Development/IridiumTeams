@@ -6,6 +6,7 @@ import be.seeseemelk.mockbukkit.entity.PlayerMock;
 import com.iridium.iridiumcore.utils.StringUtils;
 import com.iridium.iridiumteams.TeamBuilder;
 import com.iridium.iridiumteams.UserBuilder;
+import com.iridium.iridiumteams.database.NamedWorldLocation;
 import com.iridium.testplugin.TestPlugin;
 import com.iridium.testplugin.TestTeam;
 import org.bukkit.Location;
@@ -98,7 +99,7 @@ class WarpCommandTest {
                 .replace("%name%", "name")
         ));
         playerMock.assertNoMoreSaid();
-        assertEquals(location, playerMock.getLocation());
+        assertEquals(NamedWorldLocation.of(location), playerMock.getLocation());
 
     }
 
@@ -113,7 +114,7 @@ class WarpCommandTest {
                 .replace("%name%", "name")
         ));
         playerMock.assertNoMoreSaid();
-        assertEquals(location, playerMock.getLocation());
+        assertEquals(NamedWorldLocation.of(location), playerMock.getLocation());
 
     }
 

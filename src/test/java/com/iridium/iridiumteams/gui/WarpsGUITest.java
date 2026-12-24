@@ -8,6 +8,7 @@ import com.iridium.iridiumcore.utils.StringUtils;
 import com.iridium.iridiumteams.PermissionType;
 import com.iridium.iridiumteams.TeamBuilder;
 import com.iridium.iridiumteams.UserBuilder;
+import com.iridium.iridiumteams.database.NamedWorldLocation;
 import com.iridium.testplugin.TestPlugin;
 import com.iridium.testplugin.TestTeam;
 import com.iridium.testplugin.User;
@@ -77,7 +78,7 @@ class WarpsGUITest {
                 .replace("%name%", "test")
         ));
         playerMock.assertNoMoreSaid();
-        assertEquals(location, playerMock.getLocation());
+        assertEquals(NamedWorldLocation.of(location), playerMock.getLocation());
     }
 
     @Test

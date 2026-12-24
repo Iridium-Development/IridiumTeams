@@ -41,7 +41,7 @@ public class TeamWarp extends TeamData {
 
     public TeamWarp(@NotNull Team team, UUID user, Location location, String name) {
         super(team);
-        this.location = location;
+        this.location = NamedWorldLocation.of(location);
         this.name = name;
         this.icon = XMaterial.STONE;
         this.description = "";
@@ -51,7 +51,7 @@ public class TeamWarp extends TeamData {
 
     public TeamWarp(@NotNull Team team, UUID user, Location location, String name, String password) {
         super(team);
-        this.location = location;
+        this.location = NamedWorldLocation.of(location);
         this.name = name;
         this.password = password;
         this.icon = XMaterial.STONE;

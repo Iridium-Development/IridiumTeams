@@ -7,6 +7,7 @@ import com.iridium.iridiumcore.utils.StringUtils;
 import com.iridium.iridiumteams.PermissionType;
 import com.iridium.iridiumteams.TeamBuilder;
 import com.iridium.iridiumteams.UserBuilder;
+import com.iridium.iridiumteams.database.NamedWorldLocation;
 import com.iridium.testplugin.TestPlugin;
 import com.iridium.testplugin.TestTeam;
 import com.iridium.testplugin.managers.TeamManager;
@@ -83,6 +84,7 @@ class SetHomeCommandTest {
                 .replace("%player%", playerMock.getName())
         ));
         playerMock.assertNoMoreSaid();
-        assertEquals(team.getHome(), playerMock.getLocation());
+        assertEquals(NamedWorldLocation.of(playerMock.getLocation()), team.getHome());
+        assertEquals(playerMock.getWorld(), team.getHome().getWorld());
     }
 }

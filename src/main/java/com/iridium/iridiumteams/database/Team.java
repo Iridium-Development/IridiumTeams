@@ -60,7 +60,7 @@ public abstract class Team extends DatabaseObject {
     }
 
     public void setHome(Location home) {
-        this.home = home;
+        this.home = NamedWorldLocation.of(home);
         setChanged(true);
     }
 
