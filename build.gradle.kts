@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.iridium"
-version = "2.6.24"
+version = "2.6.25"
 description = "IridiumTeams"
 
 repositories {
@@ -31,7 +31,7 @@ dependencies {
     implementation("org.jetbrains:annotations:26.1.0")
     implementation("com.j256.ormlite:ormlite-core:6.1")
     implementation("com.j256.ormlite:ormlite-jdbc:6.1")
-    implementation("com.iridium:IridiumCore:2.0.19")
+    implementation("com.iridium:IridiumCore:2.0.20")
 
     // Other dependencies that are not required or already available at runtime
     compileOnly("org.projectlombok:lombok:1.18.48")

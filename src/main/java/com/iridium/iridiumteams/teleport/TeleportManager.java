@@ -1,10 +1,10 @@
 package com.iridium.iridiumteams.teleport;
 
 import com.iridium.iridiumcore.utils.StringUtils;
+import com.iridium.iridiumcore.utils.TeleportUtils;
 import com.iridium.iridiumteams.IridiumTeams;
 import com.iridium.iridiumteams.database.IridiumUser;
 import com.iridium.iridiumteams.database.Team;
-import io.papermc.lib.PaperLib;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -125,8 +125,7 @@ public class TeleportManager<T extends Team, U extends IridiumUser<T>> {
     private void instantTeleport(Player player, Location destination) {
         iridiumTeams.getTeamManager().whenWorldReady(destination, () -> {
             player.setFallDistance(0);
-            PaperLib.teleportAsync(player, destination);
-            player.teleport(destination);
+            TeleportUtils.teleportAsync(player, destination);
         });
     }
 

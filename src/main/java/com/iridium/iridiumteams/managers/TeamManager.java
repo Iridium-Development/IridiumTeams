@@ -3,6 +3,7 @@ package com.iridium.iridiumteams.managers;
 import com.cryptomorin.xseries.XEntityType;
 import com.cryptomorin.xseries.XMaterial;
 import com.iridium.iridiumcore.utils.StringUtils;
+import com.iridium.iridiumcore.utils.TeleportUtils;
 import com.iridium.iridiumteams.*;
 import com.iridium.iridiumteams.api.EnhancementUpdateEvent;
 import com.iridium.iridiumteams.configs.BlockValues;
@@ -16,7 +17,6 @@ import com.iridium.iridiumteams.teleport.TeleportType;
 import com.iridium.iridiumteams.utils.PlayerUtils;
 import de.tr7zw.changeme.nbtapi.NBT;
 import de.tr7zw.changeme.nbtapi.NBTType;
-import io.papermc.lib.PaperLib;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -463,8 +463,7 @@ public abstract class TeamManager<T extends Team, U extends IridiumUser<T>> {
     public boolean teleport(Player player, Location location, T team) {
         whenWorldReady(location, () -> {
             player.setFallDistance(0);
-            PaperLib.teleportAsync(player, location);
-            player.teleport(location);
+            TeleportUtils.teleportAsync(player, location);
         });
         return true;
     }
